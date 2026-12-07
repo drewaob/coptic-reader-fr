@@ -10,11 +10,14 @@ const ROLE = { priest: "Prêtre", deacon: "Diacre", people: "Peuple", bishop: "�
 
 /* ---------- réglages & stockage ---------- */
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const S = Object.assign({ fs: 20, theme: "parchment", cop: true, fr: true, ar: true, stack: false, slides: false, anaphora: "auto", bishop: false, date: null }, LS.get("cr.settings", {}));
+const S = Object.assign({ fs: 20, theme: "parchment", cop: true, fr: true, ar: true, stack: false, slides: false, cf: "noto", anaphora: "auto", bishop: false, date: null }, LS.get("cr.settings", {}));
 const save = () => LS.set("cr.settings", S);
 function applySettings() {
   document.documentElement.dataset.theme = S.theme;
   document.documentElement.style.setProperty("--fs", S.fs + "px");
+  const CF = { noto: '"Noto Sans Coptic","Coptic1","Arial Coptic"', c1: '"Coptic1","Noto Sans Coptic","Arial Coptic"', arial: '"Arial Coptic","Noto Sans Coptic","Coptic1"' }[S.cf] || '"Noto Sans Coptic"';
+  document.documentElement.style.setProperty("--cop", CF + ",sans-serif");
+  document.documentElement.style.setProperty("--ui", '"DCO","EB Garamond",' + CF + ",Georgia,serif");
   const m = $('meta[name=theme-color]'); if (m) m.content = S.theme === "dark" ? "#3b0704" : "#690C07";
 }
 
@@ -191,8 +194,11 @@ function chosenVariant(book, cid, ctx) {
 }
 const verses = (l, t) => (l === "cop" && !t.includes("\n") ? t.replace(/([:;.])[ \t]+(?=\S)/g, "$1\n") : t);
 function rows(b) {
-  const langs = active();
-  if (!langs.length) return "";
+  const act = active();
+  if (!act.length) return "";
+  // pas de colonne vide : si le bloc n'a pas de copte (ou d'arabe…), on n'affiche que les langues présentes
+  const has = act.filter((l) => b.p.some((r) => r[l] && String(r[l]).trim()));
+  const langs = has.length ? has : act;
   const cols = S.stack ? "1fr" : langs.map(() => "minmax(0,1fr)").join(" ");
   return b.p.map((row, i) => {
     const cells = langs.map((l) => `<div class="cell ${l}" lang="${l === "cop" ? "cop" : l}" ${l === "ar" ? 'dir="rtl"' : ""}>${esc(verses(l, row[l] || ""))}</div>`).join("");
@@ -248,8 +254,10 @@ function setToc(cfg) {
   const chip = (k, l) => `<button class="chip" data-t="${k}" aria-pressed="${!!S[k]}">${l}</button>`;
   tools.innerHTML = `<div class="tl"><span>Taille du texte</span><span><button class="btn ghost" data-fs="-1" aria-label="Réduire">A−</button><button class="btn ghost" data-fs="1" aria-label="Agrandir">A+</button></span></div>
     <div class="tl"><span>Langues</span><span class="chips">${chip("cop", "Copte")}${chip("fr", "Français")}${chip("ar", "Arabe")}${chip("stack", "Empilé")}</span></div>
+    <div class="tl"><span>Police copte</span><span class="chips">${[["noto", "Noto"], ["c1", "Coptic1"], ["arial", "Arial"]].map(([k, l]) => `<button class="chip" data-cf="${k}" aria-pressed="${S.cf === k}">${l}</button>`).join("")}</span></div>
     <div class="tl"><span>Mode diapo</span><span class="chips">${chip("slides", S.slides ? "Activé" : "Désactivé")}</span></div>`;
   $$("[data-fs]", tools).forEach((b) => b.onclick = () => { S.fs = Math.min(34, Math.max(14, S.fs + (+b.dataset.fs) * 2)); save(); applySettings(); });
+  $$("[data-cf]", tools).forEach((b) => b.onclick = () => { S.cf = b.dataset.cf; save(); applySettings(); $$("[data-cf]", tools).forEach((x) => x.setAttribute("aria-pressed", x.dataset.cf === S.cf)); });
   $$("[data-t]", tools).forEach((b) => b.onclick = () => {
     const k = b.dataset.t; S[k] = !S[k]; if (!active().length) S.fr = true; save();
     $$("[data-t]", tools).forEach((x) => { x.setAttribute("aria-pressed", !!S[x.dataset.t]); if (x.dataset.t === "slides") x.textContent = S.slides ? "Activé" : "Désactivé"; });
@@ -452,14 +460,15 @@ route(/^psalmodie(?:\/(\w+))?$/, async ([, dayKey]) => {
   setView(loading());
   try {
     const book = await loadBook("psalmodie-annuelle"), P = Object.fromEntries(book.idx.parts.map((p) => [p.id, p]));
-    const DAYS = C.DAYS, r = curRd(), dk = dayKey || DAYS[C.dow(r)], di = Math.max(0, DAYS.indexOf(dk));
+    // La louange de minuit se prie la nuit qui précède le jour : le lundi, on prie la psalie du mardi.
+    const DAYS = C.DAYS, r = curRd(), tonight = DAYS[(C.dow(r) + 1) % 7], dk = dayKey || tonight, di = Math.max(0, DAYS.indexOf(dk));
     const day = di === 0 ? P.dimanche.sections : P.semaine.sections.filter((x) => x.id.startsWith(dk) || (di >= 3 && x.id === "conclusion-theotokies-watos"));
     const part = { id: "jour", title: { fr: "Psalmodie du " + dk }, sections: [...P.louange.sections, ...day],
       groups: [{ title: "Louange de minuit", items: P.louange.sections.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
         { title: "Psalies et Théotokies — " + dk, items: day.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
-        { title: "Autre jour", items: DAYS.map((d) => ({ href: "#/psalmodie/" + d, t: d[0].toUpperCase() + d.slice(1) + (d === DAYS[C.dow(r)] ? " (aujourd’hui)" : "") })) }] };
+        { title: "Autre jour", items: DAYS.map((d) => ({ href: "#/psalmodie/" + d, t: d[0].toUpperCase() + d.slice(1) + (d === tonight ? " (cette nuit)" : "") })) }] };
     const R = await renderBookPart("psalmodie-annuelle", "jour", null, part);
-    setView(`<div class="panel">${bar("Psalmodie — " + dk, { star: false })}<div id="rd"></div></div>`);
+    setView(`<div class="panel">${bar("Psalmodie — psalie du " + dk, { star: false })}<div id="rd"></div></div>`);
     R.paint($("#rd"));
   } catch (e) { setView(errorHTML(e)); }
 });
@@ -540,6 +549,25 @@ function cleanHtml(h) {
   d.querySelectorAll("*").forEach((e) => [...e.attributes].forEach((a) => { if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) e.removeAttribute(a.name); }));
   return d.body.innerHTML;
 }
+/* lecture française et arabe côte à côte, verset par verset (même numéro = même ligne) */
+function pairReading(f, a) {
+  const row = (x, y, cls = "") => `<div class="pair ${cls}"><div class="cell fr">${x || ""}</div><div class="cell ar" dir="rtl" lang="ar">${y || ""}</div></div>`;
+  let out = "";
+  if (f.title || a.title) out += row(f.title ? `<h4>${esc(f.title)}</h4>` : "", a.title ? `<h4>${esc(a.title)}</h4>` : "");
+  if (f.introduction || a.introduction) out += row(f.introduction ? `<div class="intro">${esc(f.introduction)}</div>` : "", a.introduction ? `<div class="intro">${esc(a.introduction)}</div>` : "");
+  const PF = f.passages || [], PA = a.passages || [], n = Math.max(PF.length, PA.length);
+  for (let i = 0; i < n; i++) {
+    const pf = PF[i], pa = PA[i];
+    out += row(pf ? `<div class="ref">${esc(pf.bookTranslation)} ${esc(pf.ref || pf.chapter)}</div>` : "", pa ? `<div class="ref">${esc(pa.bookTranslation)} ${esc(pa.ref || pa.chapter)}</div>` : "");
+    const vf = new Map((pf?.verses || []).map((v) => [v.number, v])), va = new Map((pa?.verses || []).map((v) => [v.number, v]));
+    const nums = [...new Set([...(pf?.verses || []).map((v) => v.number), ...(pa?.verses || []).map((v) => v.number)])];
+    const vt = (v) => v ? `<p><span class="num">${v.number}</span>${esc((v.text || "").trim())}</p>` : "";
+    nums.forEach((k) => { out += row(vt(vf.get(k)), vt(va.get(k)), "v"); });
+  }
+  if (f.html || a.html) out += row(f.html ? cleanHtml(f.html) : "", a.html ? cleanHtml(a.html) : "");
+  if (f.conclusion || a.conclusion) out += row(f.conclusion ? `<div class="concl">${esc(f.conclusion)}</div>` : "", a.conclusion ? `<div class="concl">${esc(a.conclusion)}</div>` : "");
+  return `<div class="kt kpair">${out}</div>`;
+}
 function readingHTML(r) {
   const ps = (r.passages || []).map((p) => `<div class="ref">${esc(p.bookTranslation)} ${esc(p.ref || p.chapter)}</div>${(p.verses || []).map((v) => `<p><span class="num">${v.number}</span>${esc((v.text || "").trim())}</p>`).join("")}`).join("");
   return `<div class="kt">${r.title ? `<h4>${esc(r.title)}</h4>` : ""}${r.introduction ? `<div class="intro">${esc(r.introduction)}</div>` : ""}${ps}${r.html ? `<div>${cleanHtml(r.html)}</div>` : ""}${r.conclusion ? `<div class="concl">${esc(r.conclusion)}</div>` : ""}</div>`;
@@ -572,7 +600,7 @@ route(/^lecture\/(\w+)(?:\/(\d+))?$/, async ([, sec, rdStr]) => {
         if (!subs.length) return "";
         return `<div class="sec">${showFr ? esc(x.title) : ""}${showFr && xa ? " — " : ""}${xa ? `<span class="artxt" dir="rtl">${esc(xa.title || "")}</span>` : ""}</div>` + subs.map(([ss, si]) => {
           const sa = xa && (xa.subSections || [])[si];
-          const rd = (ss.readings || []).map((rr, ri) => (showFr ? readingHTML(rr) : "") + (sa && sa.readings && sa.readings[ri] ? `<div class="ar-rd" dir="rtl" lang="ar">${readingHTML(sa.readings[ri])}</div>` : "")).join("");
+          const rd = (ss.readings || []).map((rr, ri) => (showFr && sa && sa.readings && sa.readings[ri]) ? pairReading(rr, sa.readings[ri]) : (showFr ? readingHTML(rr) : "") + (sa && sa.readings && sa.readings[ri] && !showFr ? `<div class="ar-rd" dir="rtl" lang="ar">${readingHTML(sa.readings[ri])}</div>` : "")).join("");
           return `<h3>${showFr ? esc(ss.title) : ""}${showFr && sa ? " — " : ""}${sa ? `<span class="artxt" dir="rtl">${esc(sa.title || "")}</span>` : ""}</h3>${rd}`;
         }).join("");
       }).join("");
@@ -625,6 +653,7 @@ route(/^reglages$/, () => {
   <div class="setting">Taille du texte <input type="range" min="14" max="34" step="2" value="${S.fs}" id="fs"></div>
   <div class="setting">Thème <span class="chips">${opt("theme", "parchment", "Parchemin")}${opt("theme", "light", "Clair")}${opt("theme", "dark", "Sombre")}</span></div>
   <div class="setting">Langues <span class="chips"><button class="chip" data-t="cop" aria-pressed="${S.cop}">Copte</button><button class="chip" data-t="fr" aria-pressed="${S.fr}">Français</button><button class="chip" data-t="ar" aria-pressed="${S.ar}">Arabe</button><button class="chip" data-t="stack" aria-pressed="${S.stack}">Empilé</button></span></div>
+  <div class="setting">Police copte <span class="chips">${opt("cf", "noto", "Noto")}${opt("cf", "c1", "Coptic1")}${opt("cf", "arial", "Arial")}</span></div>
   <div class="setting">Mode diapo <span class="chips"><button class="chip" data-t="slides" aria-pressed="${S.slides}">${S.slides ? "Activé" : "Désactivé"}</button></span></div>
   <div class="setting">Anaphore <span class="chips">${opt("anaphora", "auto", "Auto")}${opt("anaphora", "basil", "Basile")}${opt("anaphora", "gregory", "Grégoire")}${opt("anaphora", "cyril", "Cyrille")}</span></div>
   <div class="setting">Évêque présent <span class="chips"><button class="chip" data-t="bishop" aria-pressed="${S.bishop}">${S.bishop ? "Oui" : "Non"}</button></span></div>

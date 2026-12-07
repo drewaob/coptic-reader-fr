@@ -67,7 +67,8 @@ main{flex:1;padding:12px 12px 120px;outline:none}
 .tile:active .img{transform:scale(.97)}
 .tile small{display:block;font-size:.8rem;opacity:.7}
 .list a small{display:block}
-@media(max-width:560px){.row-b{grid-template-columns:1fr!important}.row-b .cell.cop{opacity:.92}}
+/* côte à côte aussi sur téléphone : colonnes serrées, police réduite */
+@media(max-width:560px){.row-b{column-gap:8px}.row-b .cell{font-size:.86em;line-height:1.45;overflow-wrap:anywhere}.row-b .cell.ar{font-size:.98em;line-height:1.7}.row-b .cell.cop{font-size:.8em}}
 .list a,.list button.row,.row{display:block;width:100%;text-align:left;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-decoration:none;font:inherit;font-size:1.35rem;line-height:1.2;cursor:pointer}
 .row small{display:block;color:var(--muted);font-size:1.02rem;margin-top:2px}
 .list a:active,.row:active{background:rgba(47,67,96,.1)}
@@ -142,7 +143,7 @@ body.menu #scrim{opacity:1;pointer-events:auto}
 @media print{#top,#pill,.toc,.psnav,.bar .iconbtn{display:none}body{background:#fff}main{padding:0}}
 
 /* ===== Charte graphique du diocèse : bordeaux #690C07 / sable #D3B688 / ivoire #F7F2EA (noir en touches minimes) ===== */
-:root{--navy:#690C07;--navy-d:#4a0805;--ink:#2b1311;--burg:#690C07;--sand:#D3B688;--sand-l:#e8d9bd;--paper:#F7F2EA;--paper-2:#fff;--line:rgba(105,12,7,.18);--card:#fffdf8;--ui:"DCO","EB Garamond",Georgia,serif;--cop:"Coptic1","Noto Sans Coptic","Arial Coptic",sans-serif;--muted:#6b5a50;--role-priest:#8a1a12;--role-deacon:#1d5a7a;--role-people:#2b1311;--role-bishop:#6b3d8a}
+:root{--navy:#690C07;--navy-d:#4a0805;--ink:#2b1311;--burg:#690C07;--sand:#D3B688;--sand-l:#e8d9bd;--paper:#F7F2EA;--paper-2:#fff;--line:rgba(105,12,7,.18);--card:#fffdf8;--ui:"DCO","EB Garamond","Noto Sans Coptic","Coptic1",Georgia,serif;--cop:"Noto Sans Coptic","Coptic1","Arial Coptic",sans-serif;--muted:#6b5a50;--role-priest:#8a1a12;--role-deacon:#1d5a7a;--role-people:#2b1311;--role-bishop:#6b3d8a}
 [data-theme=dark]{--navy:#3b0704;--paper:#1a0f0d;--paper-2:#241512;--card:#241512;--ink:#F7F2EA;--line:rgba(211,182,136,.25);--txt:#eadfc9;--muted:#bfae95;--burg:#D3B688;--role-priest:#e0a58a;--role-people:#F7F2EA}
 [data-theme=light]{--paper:#fff;--card:#F7F2EA}
 body{background:var(--navy)}
@@ -267,3 +268,9 @@ details.choice[open]>summary::after{content:"▴"}
 details.choice>summary b{color:var(--navy);font-weight:700}
 details.choice .cl{opacity:.8}
 details.choice .chips{padding:4px 0 8px}
+/* lectures Katameros : français | arabe alignés verset par verset */
+.kpair .pair{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;align-items:start}
+.kpair .pair .cell{min-width:0}
+.kpair .cell.ar{font-family:var(--ar,"Amiri",serif);font-size:1.15em;line-height:1.9;text-align:right}
+.kpair .pair.v p{margin:.25em 0 .6em}
+@media(max-width:560px){.kpair .pair{column-gap:8px}.kpair .cell.fr{font-size:.86em;line-height:1.45}.kpair .cell.ar{font-size:1em;line-height:1.7}}
