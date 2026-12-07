@@ -1,0 +1,18 @@
+{
+  "name": "Lecteur Copte — Diocèse de Paris et du Nord de la France",
+  "short_name": "Lecteur Copte",
+  "description": "Agpia, Psalmodie, Divine Liturgie, Bible Louis Segond et lectures du jour de l'Église copte orthodoxe.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "fr",
+  "background_color": "#690C07",
+  "theme_color": "#690C07",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
