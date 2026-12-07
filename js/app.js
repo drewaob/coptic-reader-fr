@@ -10,7 +10,7 @@ const ROLE = { priest: "Prêtre", deacon: "Diacre", people: "Peuple", bishop: "�
 
 /* ---------- réglages & stockage ---------- */
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-const S = Object.assign({ fs: 20, theme: "parchment", cop: true, fr: true, ar: false, stack: false, anaphora: "auto", bishop: false, date: null }, LS.get("cr.settings", {}));
+const S = Object.assign({ fs: 20, theme: "parchment", cop: true, fr: true, ar: true, stack: false, slides: false, anaphora: "auto", bishop: false, date: null }, LS.get("cr.settings", {}));
 const save = () => LS.set("cr.settings", S);
 function applySettings() {
   document.documentElement.dataset.theme = S.theme;
@@ -189,12 +189,13 @@ function chosenVariant(book, cid, ctx) {
   if (!best) { const ann = ch.options.find((o) => o.axis === "default" && o.key === "annual"); if (ann && ctx && !ctx.occ.length) best = ann; }
   return best;
 }
+const verses = (l, t) => (l === "cop" && !t.includes("\n") ? t.replace(/([:;.])[ \t]+(?=\S)/g, "$1\n") : t);
 function rows(b) {
   const langs = active();
   if (!langs.length) return "";
   const cols = S.stack ? "1fr" : langs.map(() => "minmax(0,1fr)").join(" ");
   return b.p.map((row, i) => {
-    const cells = langs.map((l) => `<div class="cell ${l}" lang="${l === "cop" ? "cop" : l}" ${l === "ar" ? 'dir="rtl"' : ""}>${esc(row[l] || "")}</div>`).join("");
+    const cells = langs.map((l) => `<div class="cell ${l}" lang="${l === "cop" ? "cop" : l}" ${l === "ar" ? 'dir="rtl"' : ""}>${esc(verses(l, row[l] || ""))}</div>`).join("");
     const role = i === 0 && b.r ? `<div class="role">${ROLE[b.r] || ""}</div>` : "";
     return `<div class="row-b ${b.k} r-${b.r || ""}" style="grid-template-columns:${cols}">${role}${cells}</div>`;
   }).join("");
@@ -209,9 +210,9 @@ function blocksHTML(book, blocks, ctx, depth = 0) {
       const sel = chosenVariant(book, b.id, ctx);
       const man = LS.get(selKey(book.id, b.id), null);
       const label = (o) => esc(pickTxt(o.label));
-      out += `<div class="choice" data-cid="${esc(b.id)}"><b>${esc(pickTxt(ch.title) || "Variante")}${man === null && sel ? " — automatique (du jour)" : ""}</b><div class="chips">` +
+      out += `<details class="choice" data-cid="${esc(b.id)}"><summary><span class="cl">${esc(pickTxt(ch.title) || "Variante")}</span> <b>${sel ? label(sel) : "Texte principal"}</b>${man === null && sel ? " <i>(du jour)</i>" : ""}</summary><div class="chips">` +
         `<button class="chip" data-v="" aria-pressed="${!sel}">Texte principal</button>` +
-        ch.options.map((o) => `<button class="chip" data-v="${esc(o.v)}" aria-pressed="${sel?.v === o.v}">${label(o)}</button>`).join("") + `</div></div>`;
+        ch.options.map((o) => `<button class="chip" data-v="${esc(o.v)}" aria-pressed="${sel?.v === o.v}">${label(o)}</button>`).join("") + `</div></details>`;
       if (sel && book.variants[sel.v]) {
         out += blocksHTML(book, book.variants[sel.v], ctx, depth + 1);
         const meta = book.idx.variants[sel.v];
@@ -227,19 +228,78 @@ function blocksHTML(book, blocks, ctx, depth = 0) {
   }
   return out;
 }
-async function renderBookPart(bookId, partId, secId) {
+/* ---- volet de droite (sections), ouvrable en glissant depuis le bord droit ---- */
+const tocOpen = (on) => { document.body.classList.toggle("tocon", on); $("#tocDrawer").setAttribute("aria-hidden", !on); };
+function setToc(cfg) {
+  const btn = $("#tocBtn"); tocOpen(false);
+  if (!cfg) { btn.hidden = true; return; }
+  btn.hidden = false; btn.innerHTML = svg("list");
+  $("#tocNav").innerHTML = cfg.groups.map((g) => (g.title ? `<div class="g">${esc(g.title)}</div>` : "") + g.items.map((i) => i.href ? `<a href="${esc(i.href)}"${/^https?:/.test(i.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(i.t)}</a>` : `<a href="#" data-sec="${esc(i.id)}">${esc(i.t)}</a>`).join("")).join("");
+  $$("#tocNav a[data-sec]").forEach((a) => a.onclick = (e) => {
+    e.preventDefault(); tocOpen(false);
+    const id = a.dataset.sec;
+    if (document.querySelector(".reader.slides")) {
+      const h = document.getElementById("sec-" + id), nx = h && h.nextElementSibling;
+      if (nx) nx.dispatchEvent(new CustomEvent("goto"));
+    } else document.getElementById("sec-" + id)?.scrollIntoView({ behavior: "smooth" });
+  });
+  $$("#tocNav a[href]").forEach((a) => a.addEventListener("click", () => tocOpen(false)));
+  const tools = $("#tocTools");
+  const chip = (k, l) => `<button class="chip" data-t="${k}" aria-pressed="${!!S[k]}">${l}</button>`;
+  tools.innerHTML = `<div class="tl"><span>Taille du texte</span><span><button class="btn ghost" data-fs="-1" aria-label="Réduire">A−</button><button class="btn ghost" data-fs="1" aria-label="Agrandir">A+</button></span></div>
+    <div class="tl"><span>Langues</span><span class="chips">${chip("cop", "Copte")}${chip("fr", "Français")}${chip("ar", "Arabe")}${chip("stack", "Empilé")}</span></div>
+    <div class="tl"><span>Mode diapo</span><span class="chips">${chip("slides", S.slides ? "Activé" : "Désactivé")}</span></div>`;
+  $$("[data-fs]", tools).forEach((b) => b.onclick = () => { S.fs = Math.min(34, Math.max(14, S.fs + (+b.dataset.fs) * 2)); save(); applySettings(); });
+  $$("[data-t]", tools).forEach((b) => b.onclick = () => {
+    const k = b.dataset.t; S[k] = !S[k]; if (!active().length) S.fr = true; save();
+    $$("[data-t]", tools).forEach((x) => { x.setAttribute("aria-pressed", !!S[x.dataset.t]); if (x.dataset.t === "slides") x.textContent = S.slides ? "Activé" : "Désactivé"; });
+    cfg.repaint && cfg.repaint();
+  });
+}
+async function renderBookPart(bookId, partId, secId, override) {
   const book = await loadBook(bookId);
-  const part = book.idx.parts.find((p) => p.id === partId) || book.idx.parts[0];
+  const part = override || book.idx.parts.find((p) => p.id === partId) || book.idx.parts[0];
   const ctx = await contextFor(curRd());
   const paint = (view) => {
-    const toc = `<div class="toc"><select id="tocSel" aria-label="Aller à">${part.sections.map((s) => `<option value="${esc(s.id)}">${esc(pickTxt(s.title))}</option>`).join("")}</select>${fontBtns()}</div>`;
     const body = part.sections.map((s) => `<h3 id="sec-${esc(s.id)}">${esc(active().map((l) => s.title[l]).filter(Boolean).join(" — ") || pickTxt(s.title))}</h3>${blocksHTML(book, s.blocks, ctx)}`).join("");
-    view.innerHTML = toc + `<div class="reader ${S.stack ? "stack" : ""}">${body}</div>`;
+    view.innerHTML = `<div class="reader ${S.stack ? "stack" : ""}">${body}</div>`;
     bindReader(view, paint);
-    $("#tocSel", view).onchange = (e) => document.getElementById("sec-" + e.target.value)?.scrollIntoView({ behavior: "smooth" });
+    const groups = part.groups || [{ items: part.sections.map((s) => ({ id: s.id, t: pickTxt(s.title) })) }];
+    setToc({ groups, repaint: () => paint(view) });
+    if (S.slides) buildSlides(view);
   };
   return { paint, part, book, secId };
 }
+function buildSlides(view) {
+  const rd = $(".reader", view); if (!rd) return;
+  rd.classList.add("slides");
+  const items = []; let h = "";
+  let pend = [];
+  [...rd.children].forEach((el) => {
+    if (el.tagName === "H3") { h = el.textContent; el.classList.add("is-h"); }
+    else if (el.classList.contains("choice")) pend.push(el);   // le sélecteur de variante suit la diapo suivante
+    else { el.dataset.h = h; pend.forEach((c) => el.prepend(c)); pend = []; items.push(el); }
+  });
+  if (!items.length) return;
+  const key = "cr.slide." + location.hash; let i = Math.min(+(sessionStorage.getItem(key) || 0), items.length - 1);
+  const head = document.createElement("div"); head.className = "slide-h"; rd.prepend(head);
+  const nav = document.createElement("div"); nav.className = "slidebar";
+  nav.innerHTML = `<button data-d="-1" aria-label="Précédent">‹</button><span></span><button data-d="1" aria-label="Suivant">›</button>`; view.append(nav);
+  const show = (n) => {
+    i = Math.max(0, Math.min(items.length - 1, n));
+    items.forEach((e, k) => e.classList.toggle("cur", k === i));
+    head.textContent = items[i].dataset.h || ""; $("span", nav).textContent = (i + 1) + " / " + items.length;
+    sessionStorage.setItem(key, i); scrollTo(0, 0);
+  };
+  $$("button", nav).forEach((b) => b.onclick = () => show(i + (+b.dataset.d)));
+  items.forEach((el, k) => el.addEventListener("goto", () => show(k)));
+  let x0 = null, y0 = 0;
+  rd.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  rd.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = Math.abs(e.changedTouches[0].clientY - y0); x0 = null; if (Math.abs(dx) > 50 && dy < Math.abs(dx) * 0.7) show(i + (dx < 0 ? 1 : -1)); }, { passive: true });
+  buildSlides.key = (e) => { if ($(".slidebar")) { if (e.key === "ArrowRight") show(i + 1); else if (e.key === "ArrowLeft") show(i - 1); } };
+  show(i);
+}
+addEventListener("keydown", (e) => buildSlides.key && buildSlides.key(e));
 function fontBtns() { return `<button class="btn ghost" data-fs="-1" aria-label="Réduire">A−</button><button class="btn ghost" data-fs="1" aria-label="Agrandir">A+</button><button class="btn ghost" data-lang="1" aria-label="Langues">Aa</button>`; }
 function bindReader(view, repaint) {
   $$(".choice .chip", view).forEach((b) => b.onclick = () => {
@@ -266,6 +326,7 @@ function bar(title, opts = {}) {
     `<a class="iconbtn" href="#/recherche" aria-label="Recherche">${svg("search")}</a></div>`;
 }
 function setView(html, compact = true) {
+  setToc(null);
   $("#top").classList.toggle("compact", compact);
   view.innerHTML = html; scrollTo(0, 0);
 }
@@ -310,7 +371,29 @@ route(/^special$/, async () => {
 });
 route(/^special\/([\w-]+)$/, async ([, id]) => {
   const g = (await D("special.json")).find((x) => x.id === id);
-  setView(`<div class="panel">${bar(g?.name || "Rites", { star: false })}<div class="list">${(g?.items || []).map((i) => `<a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}<small>Ouvrir le PDF</small></a>`).join("")}</div></div>`);
+  setView(`<div class="panel">${bar(g?.name || "Rites", { star: false })}<div class="list">${(g?.items || []).map((i) => i.file
+    ? `<div class="docrow"><a href="#/texte/${esc(i.file)}">${esc(i.name)}<small>Lire le texte · ${i.np} pages</small></a><a class="pdfb" href="${esc(i.url)}" target="_blank" rel="noopener">PDF</a></div>`
+    : `<div class="docrow"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.name)}<small>Document PDF</small></a><a class="pdfb" href="${esc(i.url)}" target="_blank" rel="noopener">PDF</a></div>`).join("")}</div></div>`);
+});
+/* texte brut d'un document (extrait du PDF, colonne française) */
+const ROLE_RE = /^(Le prêtre|Le Prêtre|Le diacre|Le Diacre|L[’']assemblée|L[’']évêque|L[’']archiprêtre|Le peuple|Le Peuple|Le lecteur|Le chœur|Les diacres|Le célébrant)\b/;
+route(/^texte\/([\w-]+)$/, async ([, slug]) => {
+  setView(loading());
+  try {
+    const sp = await D("special.json"), it = sp.flatMap((g) => g.items.map((i) => ({ ...i, gid: g.id, gname: g.name }))).find((i) => i.file === slug);
+    const d = await D("special/" + slug + ".json");
+    const body = d.pages.map(([n, ps]) => `<h3 id="sec-p${n}">Page ${n}</h3>` + ps.map((t) => {
+      const m = t.match(ROLE_RE);
+      return `<div class="row-b v"><div class="cell fr">${m ? `<b class="who">${esc(m[0])}</b>` + esc(t.slice(m[0].length)) : esc(t)}</div></div>`;
+    }).join("")).join("");
+    setView(`<div class="panel">${bar(d.name)}<p class="pdfline"><a class="btn ghost" href="${esc(it?.url || "#")}" target="_blank" rel="noopener">Ouvrir le PDF original</a></p><div id="rd"><div class="reader ${S.stack ? "stack" : ""}">${body}</div></div></div>`);
+    wireStar(d.name);
+    const view = $("#rd"), N = d.pages.map((p) => p[0]), groups = [];
+    for (let k = 0; k < N.length; k += 20) groups.push({ id: "p" + N[k], t: "Pages " + N[k] + " – " + N[Math.min(k + 19, N.length - 1)] });
+    const repaint = () => { $(".reader", view).className = "reader " + (S.stack ? "stack" : ""); $$(".slidebar", view).forEach((x) => x.remove()); $$(".slide-h", view).forEach((x) => x.remove()); if (S.slides) buildSlides(view); };
+    setToc({ groups: [{ title: "Document", items: [{ href: it?.url || "#", t: "Ouvrir le PDF original" }] }, { title: "Aller à", items: groups }], repaint });
+    if (S.slides) buildSlides(view);
+  } catch (e) { setView(errorHTML(e)); }
 });
 
 /* ---- Agpia ---- */
@@ -350,17 +433,36 @@ route(/^(?:liturgie|liturgies)$/, async () => {
   setView(loading());
   try {
     const ctx = await contextFor(curRd());
-    setView(`<div class="panel">${bar("Liturgies", { star: false })}${await dayCard(ctx)}<div class="grid">
+    setView(`<div class="panel">${bar("Liturgies", { star: false })}${await dayCard(ctx)}
+    <div class="sec">1 · Office de l’encens</div><div class="grid">
+    ${tile("#/livre/divine-liturgie/encens", "Vêpres et Matines", "censer", 0, 0, "Office de l’encens")}
+    </div>
+    <div class="sec">2 · Liturgie du Verbe</div><div class="grid">
+    ${tile("#/livre/divine-liturgie/verbe", "Liturgie du Verbe", "book", 0, 0, "Offertoire, lectures et chants")}
+    </div>
+    <div class="sec">3 · Liturgie des Croyants</div><div class="grid">
     ${tile("#/anaphore/basil", "Saint Basile", "chalice", 0, 0, "Liturgie des Croyants")}
     ${tile("#/anaphore/gregory", "Saint Grégoire", "chalice", 0, 0, "Liturgie des Croyants")}
     ${tile("#/anaphore/cyril", "Saint Cyrille", "chalice", 0, 0, "Liturgie des Croyants")}
-    ${tile("#/livre/divine-liturgie/verbe", "Liturgie du Verbe", "book", 0, 0, "Lectures et chants")}
-    ${tile("#/livre/divine-liturgie/encens", "Vêpres et Matines", "censer", 0, 0, "Office de l’encens")}
     </div></div>`);
   } catch (e) { setView(errorHTML(e)); }
 });
 route(/^anaphore\/(basil|gregory|cyril)$/, ([, a]) => { S.anaphora = a; save(); Object.keys(ctxCache).forEach((k) => delete ctxCache[k]); location.replace("#/livre/divine-liturgie/croyants"); });
-route(/^psalmodie$/, bookIndexPage("psalmodie-annuelle"));
+route(/^psalmodie(?:\/(\w+))?$/, async ([, dayKey]) => {
+  setView(loading());
+  try {
+    const book = await loadBook("psalmodie-annuelle"), P = Object.fromEntries(book.idx.parts.map((p) => [p.id, p]));
+    const DAYS = C.DAYS, r = curRd(), dk = dayKey || DAYS[C.dow(r)], di = Math.max(0, DAYS.indexOf(dk));
+    const day = di === 0 ? P.dimanche.sections : P.semaine.sections.filter((x) => x.id.startsWith(dk) || (di >= 3 && x.id === "conclusion-theotokies-watos"));
+    const part = { id: "jour", title: { fr: "Psalmodie du " + dk }, sections: [...P.louange.sections, ...day],
+      groups: [{ title: "Louange de minuit", items: P.louange.sections.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
+        { title: "Psalies et Théotokies — " + dk, items: day.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
+        { title: "Autre jour", items: DAYS.map((d) => ({ href: "#/psalmodie/" + d, t: d[0].toUpperCase() + d.slice(1) + (d === DAYS[C.dow(r)] ? " (aujourd’hui)" : "") })) }] };
+    const R = await renderBookPart("psalmodie-annuelle", "jour", null, part);
+    setView(`<div class="panel">${bar("Psalmodie — " + dk, { star: false })}<div id="rd"></div></div>`);
+    R.paint($("#rd"));
+  } catch (e) { setView(errorHTML(e)); }
+});
 route(/^hymnes$/, bookIndexPage("hymnes-communion-saints"));
 route(/^livre\/([\w-]+)\/([\w-]+)(?:\?s=([\w-]+))?$/, async ([, bid, pid, sec]) => {
   setView(loading());
@@ -461,13 +563,23 @@ route(/^lecture\/(\w+)(?:\/(\d+))?$/, async ([, sec, rdStr]) => {
   $("#dPrev").onclick = () => go(r - 1); $("#dNext").onclick = () => go(r + 1); $("#dNow").onclick = () => go(todayRd());
   try {
     const j = await kreadings(r), c = C.toCoptic(...C.fromRd(r));
-    const secs = (j.sections || []).filter((x) => sec === "0" || sec === "syn" || String(x.id) === sec).map((x) => {
-      const subs = (x.subSections || []).filter((ss) => sec !== "syn" || /synax/i.test(ss.title || ""));
-      if (!subs.length) return "";
-      return `<div class="sec">${esc(x.title)}</div>${subs.map((ss) => `<h3>${esc(ss.title)}</h3>${(ss.readings || []).map(readingHTML).join("")}`).join("")}`;
-    }).join("");
-    $("#kr").innerHTML = `<div class="notice">${C.fmtG(r, true)} — ${c.d} ${C.MONTHS[c.m - 1]} ${c.y} · ${esc(C.season(r).fr)}</div><div class="reader">${secs || "<p>Aucune lecture pour cette section ce jour-là.</p>"}</div>`;
-    setPill(j);
+    let ja = null; try { ja = await kreadings(r, 3); } catch {}   // 3 = arabe (Van Dyck)
+    const draw = () => {
+      const showFr = S.fr || !S.ar, showAr = S.ar && ja;
+      const secs = (j.sections || []).map((x, xi) => [x, xi]).filter(([x]) => sec === "0" || sec === "syn" || String(x.id) === sec).map(([x, xi]) => {
+        const xa = showAr ? (ja.sections || [])[xi] : null;
+        const subs = (x.subSections || []).map((ss, si) => [ss, si]).filter(([ss]) => sec !== "syn" || /synax/i.test(ss.title || ""));
+        if (!subs.length) return "";
+        return `<div class="sec">${showFr ? esc(x.title) : ""}${showFr && xa ? " — " : ""}${xa ? `<span class="artxt" dir="rtl">${esc(xa.title || "")}</span>` : ""}</div>` + subs.map(([ss, si]) => {
+          const sa = xa && (xa.subSections || [])[si];
+          const rd = (ss.readings || []).map((rr, ri) => (showFr ? readingHTML(rr) : "") + (sa && sa.readings && sa.readings[ri] ? `<div class="ar-rd" dir="rtl" lang="ar">${readingHTML(sa.readings[ri])}</div>` : "")).join("");
+          return `<h3>${showFr ? esc(ss.title) : ""}${showFr && sa ? " — " : ""}${sa ? `<span class="artxt" dir="rtl">${esc(sa.title || "")}</span>` : ""}</h3>${rd}`;
+        }).join("");
+      }).join("");
+      $("#kr").innerHTML = `<div class="notice">${C.fmtG(r, true)} — ${c.d} ${C.MONTHS[c.m - 1]} ${c.y} · ${esc(C.season(r).fr)}${S.ar && !ja ? "<br><small>Texte arabe indisponible (connexion requise).</small>" : ""}</div><div class="reader">${secs || "<p>Aucune lecture pour cette section ce jour-là.</p>"}</div>`;
+    };
+    draw(); setPill(j);
+    setToc({ groups: [{ title: "Lectures", items: [{ href: "#/lectures", t: "Vêpres, Matines, Liturgie…" }] }], repaint: draw });
   } catch (e) { $("#kr").innerHTML = errorHTML(e); }
 });
 
@@ -513,6 +625,7 @@ route(/^reglages$/, () => {
   <div class="setting">Taille du texte <input type="range" min="14" max="34" step="2" value="${S.fs}" id="fs"></div>
   <div class="setting">Thème <span class="chips">${opt("theme", "parchment", "Parchemin")}${opt("theme", "light", "Clair")}${opt("theme", "dark", "Sombre")}</span></div>
   <div class="setting">Langues <span class="chips"><button class="chip" data-t="cop" aria-pressed="${S.cop}">Copte</button><button class="chip" data-t="fr" aria-pressed="${S.fr}">Français</button><button class="chip" data-t="ar" aria-pressed="${S.ar}">Arabe</button><button class="chip" data-t="stack" aria-pressed="${S.stack}">Empilé</button></span></div>
+  <div class="setting">Mode diapo <span class="chips"><button class="chip" data-t="slides" aria-pressed="${S.slides}">${S.slides ? "Activé" : "Désactivé"}</button></span></div>
   <div class="setting">Anaphore <span class="chips">${opt("anaphora", "auto", "Auto")}${opt("anaphora", "basil", "Basile")}${opt("anaphora", "gregory", "Grégoire")}${opt("anaphora", "cyril", "Cyrille")}</span></div>
   <div class="setting">Évêque présent <span class="chips"><button class="chip" data-t="bishop" aria-pressed="${S.bishop}">${S.bishop ? "Oui" : "Non"}</button></span></div>
   <div class="setting">Hors ligne <button class="btn" id="offline">Télécharger tout</button></div><div id="offMsg" class="notice" style="display:none"></div></div>`);
@@ -555,16 +668,13 @@ async function runSearch(q, my, cur) {
 }
 
 /* ---------- menu, pastille, démarrage ---------- */
-const MENU = [["#/signets", "Signets", "bookmark"], ["#/calendrier", "Calendrier", "calendar"], ["#/reglages", "Réglages", "settings"], ["#/recherche", "Recherche", "search"], ["#/lecture/syn", "Calendrier du synaxaire", "scroll"], ["#/bibliotheque", "Bibliothèque PDF", "archive"], ["#/apropos", "À propos", "info"]];
+const MENU = [["#/", "Accueil", "cross"], ["#/lectures", "Lectures", "scroll"], ["#/bible", "Bible", "book"], ["#/recherche", "Recherche", "search"], ["#/signets", "Signets", "bookmark"], ["#/calendrier", "Calendrier", "calendar"], ["#/lecture/syn", "Calendrier du synaxaire", "scroll"], ["#/bibliotheque", "Bibliothèque PDF", "archive"], ["#/reglages", "Réglages", "settings"], ["#/apropos", "À propos", "info"]];
 $("#drawerNav").innerHTML = MENU.map(([h, n, i]) => `<a href="${h}">${svg(i)}${n}</a>`).join("");
 const menu = (on) => { document.body.classList.toggle("menu", on); $("#drawer").setAttribute("aria-hidden", !on); };
 $("#menuBtn").onclick = () => menu(!document.body.classList.contains("menu"));
 $("#scrim").onclick = () => menu(false);
 $("#drawer").onclick = (e) => { if (e.target.closest("a")) menu(false); };
-const TABS = [["#/", "Accueil", "cross"], ["#/lectures", "Lectures", "scroll"], ["#/bible", "Bible", "book"], ["#/recherche", "Recherche", "search"]];
-$("#tabsIn").innerHTML = TABS.map(([h, n, i]) => `<a href="${h}" data-h="${h}">${svg(i)}${n}</a>`).join("") + `<button id="tabMenu">${svg("list")}Menu</button>`;
-$("#tabMenu").onclick = () => menu(true);
-function markTab() { const h = location.hash || "#/"; $$("#tabsIn a").forEach((a) => a.classList.toggle("on", a.dataset.h === "#/" ? h === "#/" || h === "" || h === "#" : h.startsWith(a.dataset.h))); }
+function markTab() { const h = location.hash || "#/"; $$("#drawerNav a").forEach((a) => { const t = a.getAttribute("href"); a.classList.toggle("on", t === "#/" ? (h === "#/" || h === "" || h === "#") : h.startsWith(t)); }); }
 $("#brand").onclick = () => (location.hash = "#/");
 function setPill(j) { const t = synaxTitles(j); window.__commem = t.join(" ; "); paintCommem(); }
 async function pill() { try { setPill(await kreadings(curRd())); } catch { window.__commem = ""; paintCommem(); } }
@@ -577,4 +687,21 @@ window.addEventListener("hashchange", () => { routeNow(); markTab(); });
 window.__cr = { contextFor, chosenVariant, loadBook, curRd };
 applySettings(); routeNow(); markTab(); pill();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* ---- gestes : glisser depuis le bord pour ouvrir les volets ---- */
+(() => {
+  let x0 = null, y0 = 0, w = innerWidth;
+  addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; w = innerWidth; }, { passive: true });
+  addEventListener("touchend", (e) => {
+    if (x0 === null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); const sx = x0; x0 = null;
+    if (Math.abs(dx) < 60 || dy > Math.abs(dx) * 0.7) return;
+    const B = document.body.classList;
+    if (B.contains("tocon")) { if (dx > 0) tocOpen(false); return; }
+    if (B.contains("menu")) { if (dx < 0) menu(false); return; }
+    if (dx < 0 && sx > w - 40 && !$("#tocBtn").hidden) tocOpen(true);
+    else if (dx > 0 && sx < 40) menu(true);
+  }, { passive: true });
+  $("#tocBtn").onclick = () => tocOpen(true);
+  $("#scrim").addEventListener("click", () => tocOpen(false));
+})();
 })();

@@ -1,1 +1,295 @@
-[{"id":"bapteme","name":"Baptême","icon":"dove","items":[{"name":"Livre du rite du baptême et de la confirmation","url":"https://docs.copte.fr/documents/livre-du-rite-du-bap/Livre%20du%20rite%20du%20bapt%C3%AAme%20et%20de%20la%20confirmation%20-%20final.pdf"},{"name":"Livre du rite de la consécration des autels et du baptistère","url":"https://docs.copte.fr/documents/livre-du-rite-de-la-/Rite%20de%20la%20conse%CC%81cration%20V2.pdf"}]},{"id":"couronnement","name":"Couronnement (mariage)","icon":"cross","items":[{"name":" Rite des fiançailles et du mariage","url":"https://docs.copte.fr/documents/rite-des-fianc-aille/Livre%20du%20rite%20des%20fian%C3%A7ailles%20et%20du%20mariage.pdf"},{"name":"Rite du sacrement du mariage","url":"https://docs.copte.fr/documents/rite-du-sacrement-du/Rite%20du%20sacrement%20du%20mariage.pdf"}]},{"id":"onction","name":"Onction des malades","icon":"lamp","items":[{"name":"Livre du sacrement de l'onction des malades (kandil)","url":"https://docs.copte.fr/documents/livre-du-sacrement-d/Livre%20du%20sacrement%20de%20l%27onction%20des%20malades%20-%20kandil%20%282016%29.pdf"},{"name":"Rite de l'onction des malades (kandil)","url":"https://docs.copte.fr/documents/rite-de-l-onction-de/Rite%20de%20la%20Pri%C3%A8re%20du%20Sacrement%20de%20l%E2%80%99Onction%20des%C2%A0Malades%20%28Kandil%29%20V3_2026.pdf"}]},{"id":"veneration","name":"Vénération de la Vierge","icon":"psalter","items":[{"name":"Livre Glorification de la Vierge","url":"https://docs.copte.fr/documents/livre-glorification-/Livre%20Glorification%20de%20la%20Ste%20Vierge%20Marie.pdf"}]},{"id":"funerailles","name":"Funérailles","icon":"veil","items":[{"name":"Funérailles générales","url":"https://docs.copte.fr/documents/fun-railles-g-n-rale/0-%20Funerailles%20generales_v0_2026.pdf"},{"name":"Livre du rite des funérailles pour les hommes","url":"https://docs.copte.fr/documents/livre-du-rite-des-fu/Livre%20du%20rite%20des%20fun%C3%A9railles%20pour%20les%20hommes.pdf"},{"name":"Livre du rite des funérailles pour les femmes","url":"https://docs.copte.fr/documents/livre-du-rite-des-fu/Livre%20du%20rite%20des%20fun%C3%A9railles%20pour%20les%20femmes.pdf"},{"name":"Rite des funérailles pour les hommes","url":"https://docs.copte.fr/documents/rite-des-fun-railles/Rite%20des%20fun%C3%A9railles%20pour%20les%20hommes.pdf"},{"name":"Rite des funérailles pour les femmes","url":"https://docs.copte.fr/documents/rite-des-fun-railles/Rite%20des%20fun%C3%A9railles%20pour%20les%20femmes.pdf"}]},{"id":"consecrations","name":"Consécrations et ordinations","icon":"mitre","items":[{"name":"Livre du rite de l'ordination du prêtre","url":"https://docs.copte.fr/documents/livre-du-rite-de-l-o/Ordination%20pre%CC%82tre%20v6.3%20-%2021032024.pdf"},{"name":"Livre de la prière de la bénédiction des maisons","url":"https://docs.copte.fr/documents/livre-de-la-pri-re-d/Livre%20de%20la%20pri%C3%A8re%20de%20b%C3%A9n%C3%A9diction%20des%20maisons%20V1.pdf"},{"name":"Livre du rite de l’accueil des nouveaux prêtres","url":"https://docs.copte.fr/documents/livre-du-rite-de-l-a/Rite%20d%27accueil%20des%20nouveaux%20pre%CC%82tres%20-%20Draveil%202024_vF.pdf"},{"name":"Livre de la cérémonie d’intronisation de Mgr Anba Marc","url":"https://docs.copte.fr/documents/livre-de-la-c-r-moni/Livret%20intronisation%20Anba%20Marc%20v6.pdf"},{"name":"Rite de l’ordination du prêtre","url":"https://docs.copte.fr/documents/rite-de-l-ordination/Rite_Prie%CC%80re_Ordination_Pre%CC%82tre_V.1_26112026_diffusion.pdf"}]},{"id":"prosternation","name":"Prosternation","icon":"chalice","items":[{"name":"Prière de la prosternation","url":"https://docs.copte.fr/documents/pri-re-de-la-proster/Rite_Pri%C3%A8re_Prosternation_2026_V3.1.pdf"},{"name":"Livre des prières de la prosternation","url":"https://docs.copte.fr/documents/livre-des-pri-res-de/Livre%20des%20prieres%20de%20la%20Prosternation.pdf"}]},{"id":"pascha","name":"Pascha (Semaine Sainte)","icon":"cross","items":[{"name":"Dimanche et Veille du Lundi Saint","url":"https://docs.copte.fr/documents/dimanche-et-veille-d/1-%20Dimanche%209e%20et%2011e%20%2B%20Veille%20du%20Lundi%20Saint_v0_2026.pdf"},{"name":"Lundi Saint","url":"https://docs.copte.fr/documents/lundi-saint/2-%20Lundi%20Saint_v0_2026.pdf"},{"name":"Veille du Mardi Saint","url":"https://docs.copte.fr/documents/veille-du-mardi-sain/3-%20Veille%20du%20Mardi%20Saint_v0_2026.pdf"},{"name":"Mardi Saint","url":"https://docs.copte.fr/documents/mardi-saint/4-%20Mardi%20Saint_v0_2026.pdf"},{"name":"Veille du Mercredi Saint","url":"https://docs.copte.fr/documents/veille-du-mercredi-s/5-%20Veille%20du%20Mercredi%20Saint_v0_2026.pdf"},{"name":"Mercredi Saint","url":"https://docs.copte.fr/documents/mercredi-saint/6-%20Mercredi%20Saint_v0_2026.pdf"},{"name":"Veille du Jeudi Saint","url":"https://docs.copte.fr/documents/veille-du-jeudi-sain/7-%20Veille%20du%20Jeudi%20Saint_v0_2026.pdf"},{"name":"Jeudi Saint","url":"https://docs.copte.fr/documents/jeudi-saint/8-%20Jeudi%20Saint_v0_2026.pdf"},{"name":"Veille du Vendredi Saint","url":"https://docs.copte.fr/documents/veille-du-vendredi-s/9-%20Veille%20du%20Vendredi%20Saint_v0_2026.pdf"},{"name":"Vendredi Saint","url":"https://docs.copte.fr/documents/vendredi-saint/10-%20Vendredi%20Saint_v1_2026.pdf"},{"name":"Nuit de l'Apocalypse","url":"https://docs.copte.fr/documents/nuit-de-l-apocalypse/11-%20Nuit%20de%20l_apocalypse_v0_2026.pdf"},{"name":"Livre du rite de la nuit de l'Apocalypse","url":"https://docs.copte.fr/documents/livre-du-rite-de-la-/apocalypse_2008.pdf"},{"name":"Livre de la Semaine Sainte","url":"https://docs.copte.fr/documents/livre-de-la-semaine-/Livre%20Semaine%20Sainte%20Avril%202020%20Final.pdf"},{"name":"Livre de la procession pour les Rameaux et la fête de la Croix","url":"https://docs.copte.fr/documents/livre-de-la-processi/Livre%20de%20la%20procession%20pour%20les%20rameaux%20et%20la%20fete%20de%20la%20croix%202024.pdf"},{"name":"Livre du rite de Samedi de Lazare et Dimanche des Rameaux","url":"https://docs.copte.fr/documents/livre-du-rite-de-sam/Livre%20du%20rite%20de%20Samedi%20de%20Lazare%20%26%20Dimache%20des%20Rameaux.pdf"},{"name":"Chants Vendredi Saint","url":"https://docs.copte.fr/documents/chants-vendredi-sain/Chants%20Vendredi%20Saint%20Avril%202026.pdf"}]},{"id":"lakkan","name":"Lakkan","icon":"dove","items":[{"name":"Rite du lakkan de la fête des apôtres","url":"https://docs.copte.fr/documents/rite-du-lakkan-de-la/Rite_Pri%C3%A8re_Lakkan_F%C3%AAte_Ap%C3%B4tres_2026_V.2.1.pdf"},{"name":"Rite du lakkan de la Théophanie","url":"https://docs.copte.fr/documents/rite-du-lakkan-de-la/Lakkan_Th%C3%A9ophanie_V2.pdf"},{"name":"Livre du lakkan de la Théophanie","url":"https://docs.copte.fr/documents/livre-du-lakkan-de-l/Livre%20du%20lakkan%20de%20l%27%C3%89piphanie.pdf"},{"name":"Livre du lakkan des apôtres","url":"https://docs.copte.fr/documents/livre-du-lakkan-des-/Livre%20du%20lakkan%20des%20apotres%282020%29.pdf"}]}]
+[
+ {
+  "id": "bapteme",
+  "name": "Baptême",
+  "icon": "dove",
+  "items": [
+   {
+    "name": "Livre du rite du baptême et de la confirmation",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-du-bap/Livre%20du%20rite%20du%20bapt%C3%AAme%20et%20de%20la%20confirmation%20-%20final.pdf",
+    "file": "bapteme-01",
+    "np": 88
+   },
+   {
+    "name": "Livre du rite de la consécration des autels et du baptistère",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-de-la-/Rite%20de%20la%20conse%CC%81cration%20V2.pdf",
+    "file": "bapteme-02",
+    "np": 143
+   }
+  ]
+ },
+ {
+  "id": "couronnement",
+  "name": "Couronnement (mariage)",
+  "icon": "cross",
+  "items": [
+   {
+    "name": " Rite des fiançailles et du mariage",
+    "url": "https://docs.copte.fr/documents/rite-des-fianc-aille/Livre%20du%20rite%20des%20fian%C3%A7ailles%20et%20du%20mariage.pdf",
+    "file": "couronnement-03",
+    "np": 57
+   },
+   {
+    "name": "Rite du sacrement du mariage",
+    "url": "https://docs.copte.fr/documents/rite-du-sacrement-du/Rite%20du%20sacrement%20du%20mariage.pdf",
+    "file": "couronnement-04",
+    "np": 196
+   }
+  ]
+ },
+ {
+  "id": "onction",
+  "name": "Onction des malades",
+  "icon": "lamp",
+  "items": [
+   {
+    "name": "Livre du sacrement de l'onction des malades (kandil)",
+    "url": "https://docs.copte.fr/documents/livre-du-sacrement-d/Livre%20du%20sacrement%20de%20l%27onction%20des%20malades%20-%20kandil%20%282016%29.pdf",
+    "file": "onction-05",
+    "np": 70
+   },
+   {
+    "name": "Rite de l'onction des malades (kandil)",
+    "url": "https://docs.copte.fr/documents/rite-de-l-onction-de/Rite%20de%20la%20Pri%C3%A8re%20du%20Sacrement%20de%20l%E2%80%99Onction%20des%C2%A0Malades%20%28Kandil%29%20V3_2026.pdf",
+    "file": "onction-06",
+    "np": 454
+   }
+  ]
+ },
+ {
+  "id": "veneration",
+  "name": "Vénération de la Vierge",
+  "icon": "psalter",
+  "items": [
+   {
+    "name": "Livre Glorification de la Vierge",
+    "url": "https://docs.copte.fr/documents/livre-glorification-/Livre%20Glorification%20de%20la%20Ste%20Vierge%20Marie.pdf",
+    "file": "veneration-07",
+    "np": 31
+   }
+  ]
+ },
+ {
+  "id": "funerailles",
+  "name": "Funérailles",
+  "icon": "veil",
+  "items": [
+   {
+    "name": "Funérailles générales",
+    "url": "https://docs.copte.fr/documents/fun-railles-g-n-rale/0-%20Funerailles%20generales_v0_2026.pdf",
+    "file": "funerailles-08",
+    "np": 128
+   },
+   {
+    "name": "Livre du rite des funérailles pour les hommes",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-des-fu/Livre%20du%20rite%20des%20fun%C3%A9railles%20pour%20les%20hommes.pdf",
+    "file": "funerailles-09",
+    "np": 24
+   },
+   {
+    "name": "Livre du rite des funérailles pour les femmes",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-des-fu/Livre%20du%20rite%20des%20fun%C3%A9railles%20pour%20les%20femmes.pdf",
+    "file": "funerailles-10",
+    "np": 27
+   },
+   {
+    "name": "Rite des funérailles pour les hommes",
+    "url": "https://docs.copte.fr/documents/rite-des-fun-railles/Rite%20des%20fun%C3%A9railles%20pour%20les%20hommes.pdf",
+    "file": "funerailles-11",
+    "np": 121
+   },
+   {
+    "name": "Rite des funérailles pour les femmes",
+    "url": "https://docs.copte.fr/documents/rite-des-fun-railles/Rite%20des%20fun%C3%A9railles%20pour%20les%20femmes.pdf",
+    "file": "funerailles-12",
+    "np": 118
+   }
+  ]
+ },
+ {
+  "id": "consecrations",
+  "name": "Consécrations et ordinations",
+  "icon": "mitre",
+  "items": [
+   {
+    "name": "Livre du rite de l'ordination du prêtre",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-de-l-o/Ordination%20pre%CC%82tre%20v6.3%20-%2021032024.pdf",
+    "file": "consecrations-13",
+    "np": 17
+   },
+   {
+    "name": "Livre de la prière de la bénédiction des maisons",
+    "url": "https://docs.copte.fr/documents/livre-de-la-pri-re-d/Livre%20de%20la%20pri%C3%A8re%20de%20b%C3%A9n%C3%A9diction%20des%20maisons%20V1.pdf",
+    "file": "consecrations-14",
+    "np": 25
+   },
+   {
+    "name": "Livre du rite de l’accueil des nouveaux prêtres",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-de-l-a/Rite%20d%27accueil%20des%20nouveaux%20pre%CC%82tres%20-%20Draveil%202024_vF.pdf",
+    "file": "consecrations-15",
+    "np": 37
+   },
+   {
+    "name": "Livre de la cérémonie d’intronisation de Mgr Anba Marc",
+    "url": "https://docs.copte.fr/documents/livre-de-la-c-r-moni/Livret%20intronisation%20Anba%20Marc%20v6.pdf",
+    "file": "consecrations-16",
+    "np": 61
+   },
+   {
+    "name": "Rite de l’ordination du prêtre",
+    "url": "https://docs.copte.fr/documents/rite-de-l-ordination/Rite_Prie%CC%80re_Ordination_Pre%CC%82tre_V.1_26112026_diffusion.pdf",
+    "file": "consecrations-17",
+    "np": 54
+   }
+  ]
+ },
+ {
+  "id": "prosternation",
+  "name": "Prosternation",
+  "icon": "chalice",
+  "items": [
+   {
+    "name": "Prière de la prosternation",
+    "url": "https://docs.copte.fr/documents/pri-re-de-la-proster/Rite_Pri%C3%A8re_Prosternation_2026_V3.1.pdf",
+    "file": "prosternation-18",
+    "np": 597
+   },
+   {
+    "name": "Livre des prières de la prosternation",
+    "url": "https://docs.copte.fr/documents/livre-des-pri-res-de/Livre%20des%20prieres%20de%20la%20Prosternation.pdf",
+    "file": "prosternation-19",
+    "np": 90
+   }
+  ]
+ },
+ {
+  "id": "pascha",
+  "name": "Pascha (Semaine Sainte)",
+  "icon": "cross",
+  "items": [
+   {
+    "name": "Dimanche et Veille du Lundi Saint",
+    "url": "https://docs.copte.fr/documents/dimanche-et-veille-d/1-%20Dimanche%209e%20et%2011e%20%2B%20Veille%20du%20Lundi%20Saint_v0_2026.pdf",
+    "file": "pascha-20",
+    "np": 250
+   },
+   {
+    "name": "Lundi Saint",
+    "url": "https://docs.copte.fr/documents/lundi-saint/2-%20Lundi%20Saint_v0_2026.pdf",
+    "file": "pascha-21",
+    "np": 253
+   },
+   {
+    "name": "Veille du Mardi Saint",
+    "url": "https://docs.copte.fr/documents/veille-du-mardi-sain/3-%20Veille%20du%20Mardi%20Saint_v0_2026.pdf",
+    "file": "pascha-22",
+    "np": 187
+   },
+   {
+    "name": "Mardi Saint",
+    "url": "https://docs.copte.fr/documents/mardi-saint/4-%20Mardi%20Saint_v0_2026.pdf",
+    "file": "pascha-23",
+    "np": 291
+   },
+   {
+    "name": "Veille du Mercredi Saint",
+    "url": "https://docs.copte.fr/documents/veille-du-mercredi-s/5-%20Veille%20du%20Mercredi%20Saint_v0_2026.pdf",
+    "file": "pascha-24",
+    "np": 191
+   },
+   {
+    "name": "Mercredi Saint",
+    "url": "https://docs.copte.fr/documents/mercredi-saint/6-%20Mercredi%20Saint_v0_2026.pdf",
+    "file": "pascha-25",
+    "np": 260
+   },
+   {
+    "name": "Veille du Jeudi Saint",
+    "url": "https://docs.copte.fr/documents/veille-du-jeudi-sain/7-%20Veille%20du%20Jeudi%20Saint_v0_2026.pdf",
+    "file": "pascha-26",
+    "np": 189
+   },
+   {
+    "name": "Jeudi Saint",
+    "url": "https://docs.copte.fr/documents/jeudi-saint/8-%20Jeudi%20Saint_v0_2026.pdf",
+    "file": "pascha-27",
+    "np": 970
+   },
+   {
+    "name": "Veille du Vendredi Saint",
+    "url": "https://docs.copte.fr/documents/veille-du-vendredi-s/9-%20Veille%20du%20Vendredi%20Saint_v0_2026.pdf",
+    "file": "pascha-28",
+    "np": 282
+   },
+   {
+    "name": "Vendredi Saint",
+    "url": "https://docs.copte.fr/documents/vendredi-saint/10-%20Vendredi%20Saint_v1_2026.pdf",
+    "file": "pascha-29",
+    "np": 738
+   },
+   {
+    "name": "Nuit de l'Apocalypse",
+    "url": "https://docs.copte.fr/documents/nuit-de-l-apocalypse/11-%20Nuit%20de%20l_apocalypse_v0_2026.pdf",
+    "file": "pascha-30",
+    "np": 821
+   },
+   {
+    "name": "Livre du rite de la nuit de l'Apocalypse",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-de-la-/apocalypse_2008.pdf",
+    "file": "pascha-31",
+    "np": 273
+   },
+   {
+    "name": "Livre de la Semaine Sainte",
+    "url": "https://docs.copte.fr/documents/livre-de-la-semaine-/Livre%20Semaine%20Sainte%20Avril%202020%20Final.pdf"
+   },
+   {
+    "name": "Livre de la procession pour les Rameaux et la fête de la Croix",
+    "url": "https://docs.copte.fr/documents/livre-de-la-processi/Livre%20de%20la%20procession%20pour%20les%20rameaux%20et%20la%20fete%20de%20la%20croix%202024.pdf",
+    "file": "pascha-33",
+    "np": 43
+   },
+   {
+    "name": "Livre du rite de Samedi de Lazare et Dimanche des Rameaux",
+    "url": "https://docs.copte.fr/documents/livre-du-rite-de-sam/Livre%20du%20rite%20de%20Samedi%20de%20Lazare%20%26%20Dimache%20des%20Rameaux.pdf",
+    "file": "pascha-34",
+    "np": 202
+   },
+   {
+    "name": "Chants Vendredi Saint",
+    "url": "https://docs.copte.fr/documents/chants-vendredi-sain/Chants%20Vendredi%20Saint%20Avril%202026.pdf"
+   }
+  ]
+ },
+ {
+  "id": "lakkan",
+  "name": "Lakkan",
+  "icon": "dove",
+  "items": [
+   {
+    "name": "Rite du lakkan de la fête des apôtres",
+    "url": "https://docs.copte.fr/documents/rite-du-lakkan-de-la/Rite_Pri%C3%A8re_Lakkan_F%C3%AAte_Ap%C3%B4tres_2026_V.2.1.pdf",
+    "file": "lakkan-36",
+    "np": 303
+   },
+   {
+    "name": "Rite du lakkan de la Théophanie",
+    "url": "https://docs.copte.fr/documents/rite-du-lakkan-de-la/Lakkan_Th%C3%A9ophanie_V2.pdf",
+    "file": "lakkan-37",
+    "np": 304
+   },
+   {
+    "name": "Livre du lakkan de la Théophanie",
+    "url": "https://docs.copte.fr/documents/livre-du-lakkan-de-l/Livre%20du%20lakkan%20de%20l%27%C3%89piphanie.pdf",
+    "file": "lakkan-38",
+    "np": 78
+   },
+   {
+    "name": "Livre du lakkan des apôtres",
+    "url": "https://docs.copte.fr/documents/livre-du-lakkan-des-/Livre%20du%20lakkan%20des%20apotres%282020%29.pdf",
+    "file": "lakkan-39",
+    "np": 97
+   }
+  ]
+ }
+]
