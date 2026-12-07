@@ -537,8 +537,14 @@ route(/^clerge\/([\w-]+)$/, async ([, id]) => {
     const c = await D("clergy.json");
     const sl = id === "_full" ? c.full : (c.sections.find((s) => s.id === id) || {}).slides || [];
     const title = id === "_full" ? "Messe V13.1" : c.sections.find((s) => s.id === id)?.title;
-    setView(`<div class="panel">${bar(title)}<div class="toc">${fontBtns().replace(/<button[^>]*data-lang[^>]*>.*?<\/button>/, "")}</div><div class="reader">${sl.map(([n, t]) => `<p id="d${n}"><span class="num">${n}</span>${esc(t)}</p>`).join("")}</div></div>`);
-    $$("[data-fs]").forEach((b) => b.onclick = () => { S.fs = Math.min(34, Math.max(14, S.fs + (+b.dataset.fs) * 2)); save(); applySettings(); });
+    setView(`<div class="panel">${bar(title)}<div id="rd"></div></div>`);
+    const paint = () => {
+      const act = active(), hasCop = sl.some((x) => x[2]), langs = [hasCop && act.includes("cop") ? "cop" : null, act.includes("fr") || !act.length ? "fr" : null].filter(Boolean);
+      const cols = S.stack ? "1fr" : langs.map(() => "minmax(0,1fr)").join(" ");
+      $("#rd").innerHTML = `${hasCop && S.cop !== false ? `<div class="notice" style="font-size:.8em">Copte converti automatiquement depuis le diaporama : à vérifier avant usage liturgique.</div>` : ""}<div class="reader ${S.stack ? "stack" : ""}">${sl.map(([n, t, k]) => `<div class="row-b v" id="d${n}" style="grid-template-columns:${cols}">${langs.map((l) => `<div class="cell ${l}" lang="${l}">${esc(l === "cop" ? k || "" : t)}</div>`).join("")}</div>`).join("")}</div>`;
+    };
+    paint();
+    setToc({ groups: [{ title: "Clergé", items: [{ href: "#/clerge", t: "Retour à la liste" }, ...c.sections.map((x) => ({ href: "#/clerge/" + x.id, t: x.title })), { href: "#/clerge/_full", t: "Messe V13.1 intégrale" }] }], repaint: paint });
     wireStar(title);
   } catch (e) { setView(errorHTML(e)); }
 });
