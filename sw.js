@@ -1,4 +1,4 @@
-const SHELL = "cr-shell-v14", DATA = "cr-data-v1", API = "cr-api-v1";
+const SHELL = "cr-shell-v15", DATA = "cr-data-v1", API = "cr-api-v1";
 const APP = ["./", "index.html", "css/style.css", "js/app.js", "js/coptic.js", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "img/logo-blanc.png", "img/logo-noir.png", "fonts/dco/DCO-Regular.ttf", "fonts/dco/DCO-Bold.ttf", "fonts/dco/DCO-Italic.ttf", "fonts/dco/ArialCoptic.ttf", "fonts/dco/Coptic1.ttf",
   "fonts/eb-garamond-latin-400-normal.woff2", "fonts/eb-garamond-latin-ext-400-normal.woff2", "fonts/eb-garamond-latin-400-italic.woff2", "fonts/eb-garamond-latin-600-normal.woff2",
   "fonts/noto-sans-coptic-coptic-400-normal.woff2", "fonts/noto-sans-coptic-latin-400-normal.woff2", "fonts/noto-sans-coptic-latin-ext-400-normal.woff2", "fonts/amiri-arabic-400-normal.woff2", "fonts/amiri-arabic-700-normal.woff2"];

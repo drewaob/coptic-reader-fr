@@ -63,6 +63,7 @@ const BOOKS = {
   "divine-liturgie": { t: "Divine Liturgie", route: "liturgie" },
   "psalmodie-annuelle": { t: "Psalmodie annuelle", route: "psalmodie" },
   "hymnes-communion-saints": { t: "Hymnes et glorifications", route: "hymnes" },
+  "psalmodie-kiahk": { t: "Psalmodie de Kiahk", route: "kiahk" },
 };
 const loadedBooks = {};
 async function loadBook(id) {
@@ -360,6 +361,7 @@ route(/^$/, async () => {
   <div class="grid">
   ${tile("#/agpia", "Agpia", "censer", 0, 0, "Prières des heures")}
   ${tile("#/psalmodie", "Psalmodie", "psalter", 0, 0, "Louange et psalies")}
+  ${c.m === 4 || (c.m === 3 && c.d >= 28) ? tile("#/kiahk", "Louange de Kiahk", "psalter", 0, 0, "Mois de Kiahk") : ""}
   ${tile("#/bible", "Bible", "book", 0, 0, "Louis Segond 1910")}
   ${tile("#/liturgies", "Liturgies", "chalice", 0, 0, "Basile, Grégoire, Cyrille")}
   ${tile("#/lectures", "Lectures", "scroll", 0, 0, "Vêpres, matines, messe")}
@@ -462,13 +464,31 @@ route(/^psalmodie(?:\/(\w+))?$/, async ([, dayKey]) => {
     const book = await loadBook("psalmodie-annuelle"), P = Object.fromEntries(book.idx.parts.map((p) => [p.id, p]));
     // La louange de minuit se prie la nuit qui précède le jour : le lundi, on prie la psalie du mardi.
     const DAYS = C.DAYS, r = curRd(), tonight = DAYS[(C.dow(r) + 1) % 7], dk = dayKey || tonight, di = Math.max(0, DAYS.indexOf(dk));
-    const day = di === 0 ? P.dimanche.sections : P.semaine.sections.filter((x) => x.id.startsWith(dk) || (di >= 3 && x.id === "conclusion-theotokies-watos"));
+    const dim = (id) => P.dimanche.sections.find((x) => x.id === id);
+    const day = di === 0 ? P.dimanche.sections : [...P.semaine.sections.filter((x) => x.id.startsWith(dk) || (di >= 3 && x.id === "conclusion-theotokies-watos")),
+      ...(di < 3 ? [dim("conclusion-theotokies-adam")] : []), dim("conclusion-prieres")].filter(Boolean);
     const part = { id: "jour", title: { fr: "Psalmodie du " + dk }, sections: [...P.louange.sections, ...day],
       groups: [{ title: "Louange de minuit", items: P.louange.sections.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
         { title: "Psalies et Théotokies — " + dk, items: day.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
         { title: "Autre jour", items: DAYS.map((d) => ({ href: "#/psalmodie/" + d, t: d[0].toUpperCase() + d.slice(1) + (d === tonight ? " (cette nuit)" : "") })) }] };
     const R = await renderBookPart("psalmodie-annuelle", "jour", null, part);
     setView(`<div class="panel">${bar("Psalmodie — psalie du " + dk, { star: false })}<div id="rd"></div></div>`);
+    R.paint($("#rd"));
+  } catch (e) { setView(errorHTML(e)); }
+});
+route(/^kiahk(?:\/(\w+))?$/, async ([, dayKey]) => {
+  setView(loading());
+  try {
+    const book = await loadBook("psalmodie-kiahk"), P = Object.fromEntries(book.idx.parts.map((p) => [p.id, p]));
+    const DAYS = C.DAYS, r = curRd(), tonight = DAYS[(C.dow(r) + 1) % 7], dk = dayKey && P[dayKey] ? dayKey : tonight;
+    const day = P[dk].sections;
+    const part = { id: "jour", title: { fr: "Louange de Kiahk — " + dk }, sections: [...P.louange.sections, ...day, ...P.complements.sections],
+      groups: [{ title: "Louange de minuit (Hos)", items: P.louange.sections.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
+        { title: "Psalies et Théotokies — " + dk, items: day.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
+        { title: "Compléments (samedi, Watos)", items: P.complements.sections.map((x) => ({ id: x.id, t: pickTxt(x.title) })) },
+        { title: "Autre jour", items: DAYS.map((d) => ({ href: "#/kiahk/" + d, t: d[0].toUpperCase() + d.slice(1) + (d === tonight ? " (cette nuit)" : "") })) }] };
+    const R = await renderBookPart("psalmodie-kiahk", "jour", null, part);
+    setView(`<div class="panel">${bar("Louange de Kiahk — psalie du " + dk, { star: false })}<div id="rd"></div></div>`);
     R.paint($("#rd"));
   } catch (e) { setView(errorHTML(e)); }
 });
@@ -697,7 +717,7 @@ async function runSearch(q, my, cur) {
 }
 
 /* ---------- menu, pastille, démarrage ---------- */
-const MENU = [["#/", "Accueil", "cross"], ["#/lectures", "Lectures", "scroll"], ["#/bible", "Bible", "book"], ["#/recherche", "Recherche", "search"], ["#/signets", "Signets", "bookmark"], ["#/calendrier", "Calendrier", "calendar"], ["#/lecture/syn", "Calendrier du synaxaire", "scroll"], ["#/bibliotheque", "Bibliothèque PDF", "archive"], ["#/reglages", "Réglages", "settings"], ["#/apropos", "À propos", "info"]];
+const MENU = [["#/", "Accueil", "cross"], ["#/lectures", "Lectures", "scroll"], ["#/psalmodie", "Psalmodie annuelle", "psalter"], ["#/kiahk", "Louange de Kiahk", "psalter"], ["#/bible", "Bible", "book"], ["#/recherche", "Recherche", "search"], ["#/signets", "Signets", "bookmark"], ["#/calendrier", "Calendrier", "calendar"], ["#/lecture/syn", "Calendrier du synaxaire", "scroll"], ["#/bibliotheque", "Bibliothèque PDF", "archive"], ["#/reglages", "Réglages", "settings"], ["#/apropos", "À propos", "info"]];
 $("#drawerNav").innerHTML = MENU.map(([h, n, i]) => `<a href="${h}">${svg(i)}${n}</a>`).join("");
 const menu = (on) => { document.body.classList.toggle("menu", on); $("#drawer").setAttribute("aria-hidden", !on); };
 $("#menuBtn").onclick = () => menu(!document.body.classList.contains("menu"));
